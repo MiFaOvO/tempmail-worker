@@ -1,0 +1,9 @@
+{
+  "name": "tempmail-worker",
+  "main": "worker.js",
+  "compatibility_date": "2024-11-01",
+  "workers_dev": true,
+  "vars": { "WEB_USERNAME": "admin" },
+  "kv_namespaces": [{ "binding": "MAIL_KV", "id": "f2965728785441ada5a08a4d0bb7c19b" }],
+  "routes": [{ "pattern": "mail.012km.com", "custom_domain": true }]
+}
