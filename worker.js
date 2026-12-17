@@ -1,7 +1,7 @@
 /**
  * Cloudflare Worker: 临时邮箱接收器 + 网页界面 (v5 - 反滥用限速版)
  *
- * 页面地址: https://mail.your-domain.com (或 workers.dev 地址)
+ * 页面地址: https://mail.012km.com (或 workers.dev 地址)
  *
  * v5 新增（真实踩坑后的加固）：
  *   1. 两层行为限速：同收件前缀 / 同发件域单日上限，防垃圾邮件灌爆 KV
@@ -20,7 +20,7 @@ import PostalMime from './vendor/postal-mime/src/postal-mime.js';
 const CONFIG = {
   // 收件白名单（防垃圾邮件灌爆 KV 额度）
   ALLOWED_RECIPIENTS: [
-    '@your-domain.com',
+    '@012km.com',
   ],
 
   ALLOW_WHEN_WHITELIST_EMPTY: false,
@@ -31,7 +31,7 @@ const CONFIG = {
   // 群发灌爆——实测一天 643 封就能打穿配额，全站 429。
   //
   // 注意：如果你的站是「任意前缀、无需注册」的公开临时邮箱，
-  // 收件白名单本质上是域名级（@your-domain.com），挡不住随机地址。
+  // 收件白名单本质上是域名级（@012km.com），挡不住随机地址。
   // 此时真正的防线就是下面两层「行为限速」。
   RATE_PER_RECIPIENT: 10,   // 同一收件前缀单日上限
   RATE_PER_SENDER: 5,       // 同一发件域单日上限
@@ -40,7 +40,7 @@ const CONFIG = {
 
   // 网页可选的收信域名
   DOMAINS: [
-    'your-domain.com',
+    '012km.com',
   ],
 
   // 网页登录账号密码
@@ -514,7 +514,7 @@ export default {
   },
 
   async fetch(request, env, ctx) {
-    const url = new URL(request.url);
+    if (env.WEB_USERNAME) CONFIG.WEB_USERNAME = env.WEB_USERNAME;    CONFIG.WEB_PASSWORD = env.WEB_PASSWORD || null; CONFIG.SESSION_SECRET = env.SESSION_SECRET || null;    if (env.SESSION_SECRET) CONFIG.SESSION_SECRET = env.SESSION_SECRET;    const url = new URL(request.url);
     const path = url.pathname;
     // 会话密钥：优先用独立的 SESSION_SECRET，未配置则从账号口令派生
     const secret = CONFIG.SESSION_SECRET ||
