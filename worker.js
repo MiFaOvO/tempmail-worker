@@ -518,7 +518,7 @@ export default {
     const path = url.pathname;
     // 会话密钥：优先用独立的 SESSION_SECRET，未配置则从账号口令派生
     const secret = CONFIG.SESSION_SECRET ||
-      (CONFIG.WEB_USERNAME + ':' + CONFIG.WEB_PASSWORD + '_session_salt');
+      crypto.randomUUID();
 
     const cookies = parseCookies(request);
     const authed = await verifySession(cookies.tm_session, secret);
@@ -533,7 +533,7 @@ export default {
       // 用户名 + 密码双重校验（防时序攻击：两个字段都做完整比较）
       const userOk = u.length === CONFIG.WEB_USERNAME.length &&
         u === CONFIG.WEB_USERNAME;
-      const passOk = pw.length === CONFIG.WEB_PASSWORD.length &&
+      const passOk = CONFIG.WEB_PASSWORD && pw.length === CONFIG.WEB_PASSWORD.length &&
         pw === CONFIG.WEB_PASSWORD;
       if (userOk && passOk) {
         const token = await makeSession(secret, CONFIG.SESSION_TTL);
